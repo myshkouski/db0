@@ -75,7 +75,8 @@ describe("integrations: drizzle: row mapping (better-sqlite3)", () => {
       .from(numbers)
       .all();
 
-    expect(rows).toEqual([{ amount: "12.5", twice: 2 }]);
+    // Bare integer expressions return BigInt in drizzle v1
+    expect(rows).toEqual([{ amount: "12.5", twice: 2n }]);
   });
 
   it("rejects two bare expressions that come back under one key", async () => {
@@ -191,7 +192,8 @@ describe("integrations: drizzle: row mapping (better-sqlite3)", () => {
       .from(items)
       .all();
 
-    expect(rows).toEqual([{ value: 99, answer: 42 }]);
+    // Bare integer expressions return BigInt in drizzle v1
+    expect(rows).toEqual([{ value: 99, answer: 42n }]);
   });
 
   it("rejects a field the driver could not key at all", async () => {
@@ -217,7 +219,8 @@ describe("integrations: drizzle: row mapping (better-sqlite3)", () => {
       .from(items)
       .all();
 
-    expect(rows).toEqual([{ big: 4_294_967_295, length: 3 }]);
+    // Bare integer expressions return BigInt in drizzle v1
+    expect(rows).toEqual([{ big: 4_294_967_295n, length: 3n }]);
   });
 });
 
@@ -264,7 +267,8 @@ describe("integrations: drizzle: row mapping without a field list", () => {
       extras: { seven: sql<number>`999`.as("seven") },
     });
 
-    expect(rows).toEqual([{ a: 10, b: 20, seven: 999 }]);
+    // Bare integer expressions return BigInt in drizzle v1
+    expect(rows).toEqual([{ a: 10, b: 20, seven: 999n }]);
   });
 });
 
