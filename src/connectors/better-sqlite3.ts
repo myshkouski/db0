@@ -69,16 +69,30 @@ export default function sqliteConnector(
 }
 
 class StatementWrapper extends BoundableStatement<() => Promise<RawStatement>> {
+  #safeIntegers = false;
+
+  private async _preparedStatement(): Promise<RawStatement> {
+    const stmt = await this._statement();
+    if (this.#safeIntegers) {
+      stmt.safeIntegers(true);
+    }
+    return stmt;
+  }
+
   async all(...params: Primitive[]) {
-    return (await this._statement()).all(...params);
+    return (await this._preparedStatement()).all(...params);
   }
 
   async run(...params: Primitive[]) {
-    const res = (await this._statement()).run(...params);
+    const res = (await this._preparedStatement()).run(...params);
     return { success: res.changes > 0, ...res };
   }
 
   async get(...params: Primitive[]) {
-    return (await this._statement()).get(...params);
+    return (await this._preparedStatement()).get(...params);
+  }
+
+  safeIntegers(enabled: boolean) {
+    this.#safeIntegers = enabled;
   }
 }
