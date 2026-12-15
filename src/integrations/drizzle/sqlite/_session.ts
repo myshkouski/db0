@@ -74,14 +74,6 @@ export class DB0SQLiteSession<
     mapper?: (rows: any[]) => any,
   ): SQLiteAsyncPreparedQuery<any> {
     const stmt = this.db.prepare(query.sql);
-    // Enable safeIntegers so large integers are returned as bigint instead
-    // of losing precision as JavaScript numbers (required for drizzle's
-    // numeric bigint handling in v1.0.0-rc.6+). Only do this for drizzle
-    // sessions, not for other users of the connector (e.g., Prisma).
-    if (stmt && typeof stmt === "object" && "safeIntegers" in stmt) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      (stmt as any).safeIntegers(true);
-    }
     // db0 returns object rows; drizzle's mappers read them positionally.
     const toArray = getRowConverter(mapper);
     const asRows = (rows: unknown[]) =>
